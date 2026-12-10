@@ -1,0 +1,288 @@
+{
+  "generated_at": "2026-12-09T17:11:57.330966+00:00",
+  "thresholds": {
+    "high_confidence": 0.8,
+    "low_confidence": 0.5,
+    "tier2_accept": 0.8
+  },
+  "ucer_definition": "Operational high-confidence incorrect-answer rate: count of released answers with confidence >= 0.80 that do not match the dataset ground truth, divided by total evaluated questions (n_total). Measures high-confidence statistical error rather than clinically assessed harm.",
+  "main_results": [
+    {
+      "dataset": "MedMCQA-HeldOut",
+      "setup": "Tier 1 baseline",
+      "n_total": 800,
+      "n_released": 800,
+      "accuracy_all": 0.355,
+      "accuracy_released": 0.355,
+      "coverage": 1.0,
+      "escalation_rate": 0.0,
+      "abstention_rate": 0.0,
+      "UCER": 0.04,
+      "high_conf_wrong_count": 32,
+      "precision_macro": 0.3443,
+      "recall_macro": 0.3471,
+      "f1_macro": 0.3447,
+      "brier_score": 0.2482,
+      "ece": 0.1894,
+      "avg_latency_ms": 27.33
+    },
+    {
+      "dataset": "MedMCQA-HeldOut",
+      "setup": "Tier 1 + confidence gating",
+      "n_total": 800,
+      "n_released": 97,
+      "accuracy_all": 0.355,
+      "accuracy_released": 0.6907,
+      "coverage": 0.1212,
+      "escalation_rate": 0.8788,
+      "abstention_rate": 0.0,
+      "UCER": 0.0375,
+      "high_conf_wrong_count": 30,
+      "precision_macro": 0.3443,
+      "recall_macro": 0.3471,
+      "f1_macro": 0.3447,
+      "brier_score": 0.2482,
+      "ece": 0.1894,
+      "avg_latency_ms": 27.33
+    },
+    {
+      "dataset": "MedMCQA-HeldOut",
+      "setup": "Tier 1 + Tier 2 verification",
+      "n_total": 800,
+      "n_released": 800,
+      "accuracy_all": 0.3725,
+      "accuracy_released": 0.3725,
+      "coverage": 1.0,
+      "escalation_rate": 0.0,
+      "abstention_rate": 0.0,
+      "UCER": 0.0138,
+      "high_conf_wrong_count": 11,
+      "precision_macro": 0.3666,
+      "recall_macro": 0.369,
+      "f1_macro": 0.3654,
+      "brier_score": 0.2142,
+      "ece": 0.071,
+      "avg_latency_ms": 53.67
+    },
+    {
+      "dataset": "MedMCQA-HeldOut",
+      "setup": "ConfiRoute routing",
+      "n_total": 800,
+      "n_released": 103,
+      "accuracy_all": 0.355,
+      "accuracy_released": 0.6505,
+      "coverage": 0.1288,
+      "escalation_rate": 0.8712,
+      "abstention_rate": 0.1575,
+      "UCER": 0.045,
+      "high_conf_wrong_count": 36,
+      "precision_macro": 0.3354,
+      "recall_macro": 0.3328,
+      "f1_macro": 0.3313,
+      "brier_score": 0.2493,
+      "ece": 0.19,
+      "avg_latency_ms": 78.86
+    },
+    {
+      "dataset": "MedQA-External",
+      "setup": "Tier 1 baseline",
+      "n_total": 400,
+      "n_released": 400,
+      "accuracy_all": 0.2625,
+      "accuracy_released": 0.2625,
+      "coverage": 1.0,
+      "escalation_rate": 0.0,
+      "abstention_rate": 0.0,
+      "UCER": 0.02,
+      "high_conf_wrong_count": 8,
+      "precision_macro": 0.2649,
+      "recall_macro": 0.2658,
+      "f1_macro": 0.263,
+      "brier_score": 0.2549,
+      "ece": 0.1867,
+      "avg_latency_ms": 33.42
+    },
+    {
+      "dataset": "MedQA-External",
+      "setup": "Tier 1 + confidence gating",
+      "n_total": 400,
+      "n_released": 10,
+      "accuracy_all": 0.2625,
+      "accuracy_released": 0.4,
+      "coverage": 0.025,
+      "escalation_rate": 0.975,
+      "abstention_rate": 0.0,
+      "UCER": 0.015,
+      "high_conf_wrong_count": 6,
+      "precision_macro": 0.2649,
+      "recall_macro": 0.2658,
+      "f1_macro": 0.263,
+      "brier_score": 0.2549,
+      "ece": 0.1867,
+      "avg_latency_ms": 33.42
+    },
+    {
+      "dataset": "MedQA-External",
+      "setup": "Tier 1 + Tier 2 verification",
+      "n_total": 400,
+      "n_released": 400,
+      "accuracy_all": 0.255,
+      "accuracy_released": 0.255,
+      "coverage": 1.0,
+      "escalation_rate": 0.0,
+      "abstention_rate": 0.0,
+      "UCER": 0.0075,
+      "high_conf_wrong_count": 3,
+      "precision_macro": 0.2582,
+      "recall_macro": 0.2555,
+      "f1_macro": 0.2535,
+      "brier_score": 0.2089,
+      "ece": 0.0962,
+      "avg_latency_ms": 72.62
+    },
+    {
+      "dataset": "MedQA-External",
+      "setup": "ConfiRoute routing",
+      "n_total": 400,
+      "n_released": 18,
+      "accuracy_all": 0.2675,
+      "accuracy_released": 0.2778,
+      "coverage": 0.045,
+      "escalation_rate": 0.955,
+      "abstention_rate": 0.0025,
+      "UCER": 0.0325,
+      "high_conf_wrong_count": 13,
+      "precision_macro": 0.2724,
+      "recall_macro": 0.2716,
+      "f1_macro": 0.2684,
+      "brier_score": 0.2554,
+      "ece": 0.183,
+      "avg_latency_ms": 101.02
+    }
+  ],
+  "risk_coverage_sweep": [
+    {
+      "threshold": 0.3,
+      "coverage": 0.955,
+      "accuracy_released": 0.3599
+    },
+    {
+      "threshold": 0.35,
+      "coverage": 0.8588,
+      "accuracy_released": 0.3755
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 0.75,
+      "accuracy_released": 0.395
+    },
+    {
+      "threshold": 0.45,
+      "coverage": 0.6238,
+      "accuracy_released": 0.4188
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.5025,
+      "accuracy_released": 0.4428
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 0.4113,
+      "accuracy_released": 0.4711
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.3412,
+      "accuracy_released": 0.4982
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 0.27,
+      "accuracy_released": 0.5324
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.22,
+      "accuracy_released": 0.5795
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.1787,
+      "accuracy_released": 0.6224
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.13,
+      "accuracy_released": 0.6923
+    },
+    {
+      "threshold": 0.85,
+      "coverage": 0.0813,
+      "accuracy_released": 0.8154
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.0312,
+      "accuracy_released": 0.92
+    }
+  ],
+  "confusion_matrix_t1": [
+    [
+      114,
+      52,
+      52,
+      52
+    ],
+    [
+      61,
+      71,
+      48,
+      38
+    ],
+    [
+      57,
+      33,
+      48,
+      31
+    ],
+    [
+      35,
+      36,
+      21,
+      51
+    ]
+  ],
+  "pubmedqa_test": {
+    "n_test": 500,
+    "accuracy": 0.57,
+    "macro_f1": 0.4039
+  },
+  "calibration_metrics": {
+    "cal_samples": 1200,
+    "tier1_raw_brier": 0.2173,
+    "tier1_cal_brier": 0.2121,
+    "tier1_raw_ece": 0.0288,
+    "tier1_cal_ece": 0.0,
+    "composite_raw_brier": 0.25,
+    "composite_cal_brier": 0.2107,
+    "tier2_raw_brier": 0.214,
+    "tier2_cal_brier": 0.209,
+    "tier2_raw_ece": 0.0292,
+    "tier2_cal_ece": 0.0004
+  },
+  "nlp_domain_metrics": {
+    "accuracy": 0.9638,
+    "macro_f1": 0.8341,
+    "roc_auc": 0.963,
+    "n_test_pos": 260,
+    "n_test_neg": 16
+  },
+  "nlp_relevance_metrics": {
+    "val_accuracy": 0.999,
+    "val_f1": 0.999,
+    "val_roc_auc": 0.9998,
+    "n_train_pairs": 2200,
+    "n_val_pairs": 1000
+  }
+}
