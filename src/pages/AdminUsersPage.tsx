@@ -10,8 +10,11 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
-import type { AdminUserDetail, AuthUser, UserRole } from "../types";
+import type { AdminUserDetail, AuthUser } from "../types";
 import { api, ApiError } from "../lib/api";
+
+const FIXED_USER_EMAIL = "student@confiroute.org";
+const FIXED_PRIVILEGED_EMAILS = new Set(["reviewer@confiroute.org", "admin@confiroute.org"]);
 
 export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser }) {
   const [users, setUsers] = useState<AdminUserDetail[]>([]);
@@ -29,7 +32,6 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
-  const [newRole, setNewRole] = useState<UserRole>("REVIEWER");
   const [newPassword, setNewPassword] = useState("");
   const [creating, setCreating] = useState(false);
 
@@ -62,18 +64,6 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
     load();
   }, [load]);
 
-  const handleRoleChange = async (userId: number, role: UserRole) => {
-    setError(null);
-    setToast(null);
-    try {
-      await api.updateUserRole(userId, role);
-      setToast(`Updated user #${userId} role to ${role}.`);
-      await load();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Role update failed.");
-    }
-  };
-
   const handleToggleActive = async (u: AdminUserDetail) => {
     setError(null);
     setToast(null);
@@ -95,7 +85,7 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
       const res = await api.createAdminUser({
         name: newName.trim(),
         email: newEmail.trim(),
-        role: newRole,
+        role: "USER",
         password: newPassword.trim() || null,
       });
       setCreateOpen(false);
@@ -142,7 +132,7 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
         <div>
           <h1 className="font-serif-display page-title">Admin · User Management</h1>
           <p className="mt-2 max-w-[66ch] text-[16px]" style={{ color: "var(--muted)" }}>
-            Provision reviewer accounts securely, search users, assign roles, activate or deactivate accounts, and issue password reset tokens.
+            View accounts, create student user accounts, activate or deactivate registered users, and issue user password reset tokens. Fixed Reviewer and Admin roles cannot be altered.
           </p>
         </div>
         <button
@@ -155,7 +145,7 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
           style={{ background: "var(--teal)", color: "#fff", minHeight: 44 }}
         >
           <UserPlus size={16} aria-hidden="true" />
-          Create Reviewer / User
+          Create User
         </button>
       </div>
 
@@ -260,7 +250,12 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
                 </tr>
               </thead>
               <tbody>
-                {users.map((u) => (
+                {users.map((u) => {
+                  const emailLower = u.email.trim().toLowerCase();
+                  const isFixedPrivileged =
+                    FIXED_PRIVILEGED_EMAILS.has(emailLower) || u.role.toUpperCase() !== "USER";
+                  const isFixedAccount = isFixedPrivileged || emailLower === FIXED_USER_EMAIL;
+                  return (
                   <tr key={u.id} style={{ borderBottom: "1px solid #EAF0F4" }}>
                     <td className="px-4 py-3">
                       <div className="font-semibold" style={{ color: "var(--ink)" }}>
@@ -271,17 +266,16 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <select
-                        aria-label={`Role for ${u.email}`}
-                        value={u.role}
-                        onChange={(e) => handleRoleChange(u.id, e.target.value as UserRole)}
-                        className="rounded-[8px] px-2.5 text-[13px] font-medium"
-                        style={{ border: "1px solid var(--line)", background: "var(--paper)", minHeight: 36 }}
+                      <span
+                        className="inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
+                        style={{
+                          background: u.role === "ADMIN" ? "var(--ink)" : u.role === "REVIEWER" ? "#1D4763" : "var(--paper)",
+                          color: u.role === "USER" ? "var(--ink)" : "#fff",
+                          border: u.role === "USER" ? "1px solid var(--line)" : "none",
+                        }}
                       >
-                        <option value="USER">USER</option>
-                        <option value="REVIEWER">REVIEWER</option>
-                        <option value="ADMIN">ADMIN</option>
-                      </select>
+                        {u.role}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <span
@@ -313,7 +307,8 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
                         <button
                           type="button"
                           onClick={() => handleToggleActive(u)}
-                          disabled={u.id === currentUser.id}
+                          disabled={u.id === currentUser.id || isFixedAccount}
+                          title={isFixedAccount ? "Fixed system accounts cannot be deactivated" : undefined}
                           className="rounded-[8px] px-2.5 text-[12px] font-semibold disabled:opacity-40"
                           style={{
                             border: "1px solid var(--line)",
@@ -323,18 +318,21 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
                         >
                           {u.is_active ? "Deactivate" : "Activate"}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleIssueResetToken(u)}
-                          className="inline-flex items-center gap-1 rounded-[8px] px-2.5 text-[12px] font-semibold"
-                          style={{ border: "1px solid var(--line)", color: "var(--ink)", minHeight: 34 }}
-                        >
-                          <KeyRound size={13} /> Reset Password
-                        </button>
+                        {!isFixedPrivileged && (
+                          <button
+                            type="button"
+                            onClick={() => handleIssueResetToken(u)}
+                            className="inline-flex items-center gap-1 rounded-[8px] px-2.5 text-[12px] font-semibold"
+                            style={{ border: "1px solid var(--line)", color: "var(--ink)", minHeight: 34 }}
+                          >
+                            <KeyRound size={13} /> Reset Password
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           )}
@@ -381,7 +379,7 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
           <div className="w-full max-w-[480px] bg-white p-6" style={{ borderRadius: 16, border: "1px solid var(--line)" }}>
             <div className="flex items-start justify-between gap-2">
               <h2 id="create-user-title" className="font-serif-display text-[22px]" style={{ color: "var(--ink)" }}>
-                Provision New Account
+                Create Student User Account
               </h2>
               <button
                 type="button"
@@ -394,7 +392,7 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
               </button>
             </div>
             <p className="mt-1 text-[13px]" style={{ color: "var(--muted)" }}>
-              Leave initial password blank to generate a secure one-time onboarding reset token (recommended).
+              New accounts always receive the USER role. Reviewer and Admin accounts are fixed. Leave initial password blank to issue a one-time onboarding reset token.
             </p>
             <form onSubmit={handleCreate} className="mt-4 flex flex-col gap-3">
               <div>
@@ -408,7 +406,7 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
                   minLength={2}
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Dr. Meera Nair"
+                  placeholder="Aarav Sharma"
                   className="w-full rounded-[10px] px-3 text-[14px]"
                   style={{ border: "1px solid var(--line)", background: "var(--paper)" }}
                 />
@@ -423,26 +421,19 @@ export default function AdminUsersPage({ currentUser }: { currentUser: AuthUser 
                   required
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
-                  placeholder="meera.nair@hospital.org"
+                  placeholder="student@example.com"
                   className="w-full rounded-[10px] px-3 text-[14px]"
                   style={{ border: "1px solid var(--line)", background: "var(--paper)" }}
                 />
               </div>
               <div>
-                <label htmlFor="cu-role" className="mb-1 block text-[14px] font-medium">
-                  Role
-                </label>
-                <select
-                  id="cu-role"
-                  value={newRole}
-                  onChange={(e) => setNewRole(e.target.value as UserRole)}
-                  className="w-full rounded-[10px] px-3 text-[14px]"
-                  style={{ border: "1px solid var(--line)", background: "var(--paper)" }}
+                <div className="mb-1 block text-[14px] font-medium">Role</div>
+                <div
+                  className="rounded-[10px] px-3 py-2 text-[14px] font-semibold"
+                  style={{ border: "1px solid var(--line)", background: "var(--paper)", color: "var(--ink)" }}
                 >
-                  <option value="REVIEWER">REVIEWER</option>
-                  <option value="USER">USER</option>
-                  <option value="ADMIN">ADMIN</option>
-                </select>
+                  USER (Fixed for registered accounts)
+                </div>
               </div>
               <div>
                 <label htmlFor="cu-pw" className="mb-1 block text-[14px] font-medium">

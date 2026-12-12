@@ -43,14 +43,5 @@ def test_client(tmp_path, monkeypatch):
     app = create_app()
     database.init_db()
 
-    # Bootstrap a REVIEWER and ADMIN in the isolated DB
-    from backend.app.models.user import User
-    from backend.app.security.passwords import hash_password
-
-    with database.SessionLocal() as db:
-        db.add(User(name="Test Reviewer", email="rev@example.com", password_hash=hash_password("RevPass123!"), role="REVIEWER", is_active=True))
-        db.add(User(name="Test Admin", email="admin@example.com", password_hash=hash_password("AdmPass123!"), role="ADMIN", is_active=True))
-        db.commit()
-
     with TestClient(app) as client:
         yield client, database
